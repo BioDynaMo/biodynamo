@@ -519,12 +519,21 @@ endif()
 # Link optimlib
 include(ExternalProject)
 set(OPTIM_LIBNAME ${CMAKE_SHARED_LIBRARY_PREFIX}optim${CMAKE_SHARED_MODULE_SUFFIX})
+# OptimLib needs the Armadillo headers. Its configure script would otherwise
+# clone the (no longer existing) 11.4.x branch from GitLab, so we unpack the
+# vendored archive next to optim and copy only its headers into optim's include
+# directory, where configure finds them.
+set(OPTIM_UNPACK_ARMADILLO
+    ${CMAKE_COMMAND} -E chdir ..
+    ${CMAKE_COMMAND} -E tar xf "${CMAKE_SOURCE_DIR}/third_party/armadillo-11.4.4.zip"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ../armadillo-11.4.4/include include)
 if(APPLE)
   ExternalProject_Add(
     optim
     URL "${CMAKE_SOURCE_DIR}/third_party/optim-18ae71.zip"
     BINARY_DIR "optim-prefix/src/optim"
-    CONFIGURE_COMMAND ./configure -o "-O3 -ffp-contract=fast -flto -DARMA_NO_DEBUG"
+    CONFIGURE_COMMAND ${OPTIM_UNPACK_ARMADILLO}
+      COMMAND ./configure -o "-O3 -ffp-contract=fast -flto -DARMA_NO_DEBUG"
     INSTALL_COMMAND cp ${CMAKE_CURRENT_BINARY_DIR}/optim-prefix/src/optim/${OPTIM_LIBNAME} ${CMAKE_INSTALL_LIBDIR}
   )
 else()
@@ -532,7 +541,8 @@ else()
     optim
     URL "${CMAKE_SOURCE_DIR}/third_party/optim-18ae71.zip"
     BINARY_DIR "optim-prefix/src/optim"
-    CONFIGURE_COMMAND ./configure -p -o "-O3 -march=native -ffp-contract=fast -flto -DARMA_NO_DEBUG -DOPTIM_USE_OMP"
+    CONFIGURE_COMMAND ${OPTIM_UNPACK_ARMADILLO}
+      COMMAND ./configure -p -o "-O3 -march=native -ffp-contract=fast -flto -DARMA_NO_DEBUG -DOPTIM_USE_OMP"
     INSTALL_COMMAND cp ${CMAKE_CURRENT_BINARY_DIR}/optim-prefix/src/optim/${OPTIM_LIBNAME} ${CMAKE_INSTALL_LIBDIR}
   )
 endif()
