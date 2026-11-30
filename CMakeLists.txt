@@ -521,10 +521,12 @@ include(ExternalProject)
 set(OPTIM_LIBNAME ${CMAKE_SHARED_LIBRARY_PREFIX}optim${CMAKE_SHARED_MODULE_SUFFIX})
 # OptimLib needs the Armadillo headers. Its configure script would otherwise
 # clone the (no longer existing) 11.4.x branch from GitLab, so we unpack the
-# vendored headers into optim's include directory, where configure finds them.
+# vendored archive next to optim and copy only its headers into optim's include
+# directory, where configure finds them.
 set(OPTIM_UNPACK_ARMADILLO
-    ${CMAKE_COMMAND} -E chdir include
-    ${CMAKE_COMMAND} -E tar xf "${CMAKE_SOURCE_DIR}/third_party/armadillo-11.4.4.zip")
+    ${CMAKE_COMMAND} -E chdir ..
+    ${CMAKE_COMMAND} -E tar xf "${CMAKE_SOURCE_DIR}/third_party/armadillo-11.4.4.zip"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory ../armadillo-11.4.4/include include)
 if(APPLE)
   ExternalProject_Add(
     optim
