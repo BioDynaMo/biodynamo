@@ -2,9 +2,15 @@ name: Ubuntu CI
 
 on:
   push:
+    paths-ignore:
+      - 'doc/**'
+      - 'README.md'
   pull_request:
     branches:
       - master
+    paths-ignore:
+      - 'doc/**'
+      - 'README.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
