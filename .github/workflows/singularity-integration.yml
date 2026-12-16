@@ -4,8 +4,14 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - 'doc/**'
+      - 'README.md'
   pull_request:
     types: [opened, synchronize, reopened]
+    paths-ignore:
+      - 'doc/**'
+      - 'README.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
