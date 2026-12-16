@@ -282,3 +282,50 @@ unset BDM_LOCAL_LFS
 
 At the moment there is no check if the local copy is in synch with remote. 
 You have to ensure that yourself!
+
+## macOS 26 (Apple Silicon)
+
+Building BioDynaMo on macOS 26 (tested on macOS 26.7.1, `arm64`, Xcode 16.3, CMake 4.4.4, Python 3.9.25) requires building from the `master` branch rather than using the one-line installer.
+
+### 1. Prerequisites
+Install Apple Command Line Tools (`xcode-select --install`) and the required Homebrew packages:
+
+```bash
+brew install tbb libomp open-mpi python@3.9 wget cmake ninja bash qt@5
+```
+
+### 2. Hide Homebrew ROOT (if installed)
+If Homebrew ROOT is installed, CMake will detect it and fail with a C++14 compliance error. Temporarily hide it without uninstalling:
+
+```bash
+unset ROOTSYS
+brew unlink root 2>/dev/null || true
+```
+
+### 3. Clone and Configure
+Clone the current `master` branch and configure with Ninja. Disable optional notebook HTML generation (`-Dnotebooks=off`) to avoid Jupyter `nbconvert` missing-template (`lab`) errors:
+
+```bash
+cd ~
+git clone [https://github.com/BioDynaMo/biodynamo.git](https://github.com/BioDynaMo/biodynamo.git)
+cd biodynamo
+
+rm -rf build
+cmake -S . -B build -G Ninja \
+  -Dtest=off \
+  -Dnotebooks=off \
+  -Dsbml=OFF
+```
+
+> **Note on ROOT SHA-256 mismatch (Xcode 16.3 / arm64):**
+> If CMake rejects `root_v6.34.08_cxx17_python3.9_osx-xcode-16.3-arm64.tar.gz` due to a SHA-256 mismatch, independently download and verify the archive from `http://cern.ch/biodynamo-lfs/third-party/root_v6.34.08_cxx17_python3.9_osx-xcode-16.3-arm64.tar.gz` using `shasum -a 256` and `tar -tzf`. Once verified, back up `cmake/external/SHA256Digests.cmake`, update the `osx-xcode-16.3-arm64-ROOT` digest, remove `build/`, and re-run `cmake`.
+
+### 4. Build and Activate
+```bash
+cmake --build build --parallel
+source ~/biodynamo/build/bin/thisbdm.sh
+bdm --version
+```
+
+### 5. Restoring Homebrew ROOT
+Once BioDynaMo is built, you can restore your Homebrew ROOT symlink with `brew link root`. Do not manually set `ROOTSYS` when using BioDynaMo; use `source ~/biodynamo/build/bin/thisbdm.sh` instead. If you reconfigure BioDynaMo later, run `unset ROOTSYS && brew unlink root` again first.

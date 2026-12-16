@@ -62,6 +62,7 @@ curl https://biodynamo.github.io/install | bash
 *  Ubuntu 20.04, 22.04, 24.04
 *  Ubuntu 26.04 (x86_64, experimental compatibility with the Ubuntu 24.04 libraries)
 *  MacOS > 12.0 (Intel and ARM)
+  * **Note for macOS 26 (Apple Silicon / arm64):** The one-line installer currently fails on macOS 26 due to Homebrew ROOT conflicts and obsolete ROOT package metadata. Please follow the [macOS 26 source build instructions](/docs/devguide/build/#macos-26-apple-silicon) in the Developer Guide.
 
 Ubuntu 26.04 support requires a checkout containing the new installation scripts;
 the release installer above may still point to an older version. From that checkout,
