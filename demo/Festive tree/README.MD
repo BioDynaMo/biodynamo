@@ -1,4 +1,4 @@
-# BioDynaMo Holiday Tree ("Easter Egg") Demo — v2
+# BioDynaMo Holiday Tree ("Easter Egg end of the year 2026" pun absolutely intended ^_^ ) Demo
 
 An interactive agent-based simulation where a scattered cloud of progenitor cells dynamically **clusters, repels, proliferates, and self-organizes** into a 6-tier 3D conifer, while red ornament cells migrate outward and space themselves via lateral repulsion, two contrasting helical garlands climb the boughs, and a golden 12-ray star blooms at the apex.
 
