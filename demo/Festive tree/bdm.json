@@ -1,0 +1,8 @@
+{
+  "bdm::Param": {
+    "random_seed": 2026,
+    "export_visualization": true,
+    "visualization_interval": 2,
+    "bound_space": 0
+  }
+}
